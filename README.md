@@ -78,6 +78,10 @@ docker compose down      # 結束並移除容器
 使用「從裝置選擇圖片」上傳 `backend/research/generated/textbook-demo/open-001.png`，問「線 A 在 x=1.5 時，y 是多少？」再查交點。換 `open-002.png` 比較。兩張都要看見「自動解析模式」。若此機沒有圖檔，在 `backend/` 執行 `.venv/bin/python -m scripts.evaluate_open_materials demo --output research/generated/textbook-demo`。下載需網路，程式會核對疊白底後的 PNG 雜湊，拒絕覆寫資料夾。原圖與[展示流程](docs/competition.md#實際教材示範)均可離線使用。
 
 兩圖為 Dimitrios Vrettos 的 [fig005](https://commons.wikimedia.org/wiki/File:Algebra1_stm_fig005_car.svg) 與 [fig006](https://commons.wikimedia.org/wiki/File:Algebra1_stm_fig006_car.svg)，採 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)，Wikimedia Commons 轉圖後疊白底。OpenStax 經 LibreTexts 的 [例題](backend/research/books-independent/README.md)及[習題](backend/research/books-transfer/README.md)依頁面標示採 CC BY 4.0，測試用整圖等比例放大三倍。原始教材圖不納入版本控制。
+### 介紹網站（靜態，可部署到 Cloudflare Pages）
+
+`site/` 是純靜態介紹網站（不含後端，無法執行工作台）。部署設定：建置指令留空、輸出目錄 `site`；或在根目錄執行 `npx wrangler pages deploy site`。部署狀態：尚未驗證。
+
 ## 決賽試用
 
 雙擊 `開啟展示.command` 後，先選「相交的兩條直線」。可用「直接提問」跳到輸入框，Enter 送出，Shift + Enter 換行。查「線 A 在 x=2 時，y 是多少？」後，選「前往聽圖」再按「聽兩線走勢」。先 A 後 B，越高代表 y 越大。按 Esc 停止，再問「另一條呢？」仍會沿用上一題的 x。指定 y 反查 x 會請你重述。工作台只對通過檢查的圖開放提問。

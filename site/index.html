@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GraphVoice_AI｜視障學生數理圖表語音助手</title>
+<meta name="description" content="把一張清楚的座標圖轉成可用鍵盤與繁體中文語音查詢的資料：讀刻度、分離兩條彩線、計算交點與指定 x 的 y，證據不足時說明原因。">
+<meta property="og:title" content="GraphVoice_AI｜聽見走勢，問出交點">
+<meta property="og:description" content="視障學生數理圖表語音助手：像素讀刻度、確定性數學運算、繁中語音問答。">
+<meta property="og:image" content="img/thumb.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232443b8'/%3E%3Cpath d='M6 24 13 15l5 4 8-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#F5F6F8;--surface:#fff;--line:rgb(20 28 56/12%);--text:#141A2E;--text2:#3F4862;--text3:#5B6378;--ink:#2443B8;--ink-strong:#1B3494;--soft:#EEF1FB;--a:#D94823;--b:#1264A3;--warn:#7A4E00;--warn-soft:#FFF5DF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;line-break:strict}
+body{margin:0;background:var(--paper);color:var(--text);font:17px/1.75 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+a{color:var(--ink-strong)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:20}
+.skip:focus{left:8px}
+.wrap{max-width:1080px;margin:auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:10;background:rgb(245 246 248/92%);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;color:var(--ink-strong);text-decoration:none;display:flex;gap:10px;align-items:center}
+.brand svg{width:28px;height:28px}
+nav ul{display:flex;gap:4px 18px;list-style:none;margin:0;padding:0;flex-wrap:wrap;font-size:15px}
+nav a{text-decoration:none;color:var(--text2);padding:6px 2px}
+nav a:hover{color:var(--ink)}
+.hero{padding:64px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.tag{display:inline-block;background:var(--soft);color:var(--ink-strong);font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.2;margin:.35em 0 .3em;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--ink)}
+.lead{font-size:19px;color:var(--text2);max-width:34em}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink-strong);background:#fff}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:hover{box-shadow:0 0 0 3px rgb(36 67 184/20%)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 4px 16px rgb(20 28 56/4%)}
+section{padding:56px 0}
+section.alt{background:#fff;border-block:1px solid var(--line)}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.3;margin:0 0 .4em}
+h2 .n{color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:.6em;margin-right:.5em;vertical-align:.15em}
+h3{margin:.2em 0 .3em;font-size:20px}
+.sub{color:var(--text2);max-width:40em;margin:0 0 28px}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.step{counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;margin-bottom:10px}
+.steps{counter-reset:s}
+.demo label{font-weight:700;display:block}
+.demo input[type=range]{width:100%;height:36px;accent-color:var(--ink)}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0}
+.read div{border-radius:10px;padding:10px 14px;font-weight:700;font-variant-numeric:tabular-nums}
+.read .ra{background:#FCEEEA;color:#8c2c14}
+.read .rb{background:#E5F0F9;color:#0b4a7c}
+.hint{font-size:14px;color:var(--text3);margin:10px 0 0}
+svg.plot{width:100%;height:auto;display:block;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.num{display:flex;gap:28px;flex-wrap:wrap}
+.num b{display:block;font-size:44px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.num span{font-size:15px;color:var(--text2)}
+.note{background:var(--warn-soft);border:1px solid #ecd49a;border-radius:12px;padding:16px 20px;color:#4d3300}
+.note strong{color:var(--warn)}
+ul.clean{margin:0;padding-left:1.2em}
+ul.clean li{margin:.3em 0}
+.dl{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}
+.dl b{color:var(--ink-strong)}
+.dl small{color:var(--text3);font-size:14px}
+.card.link:hover{border-color:var(--ink)}
+video,.poster{width:100%;border-radius:12px;border:1px solid var(--line);background:#000;display:block}
+.poster{background:#fff}
+footer{padding:40px 0 56px;color:var(--text3);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--text3);font-weight:600}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" id="top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2443b8"/><path d="M6 24 13 15l5 4 8-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>GraphVoice_AI</a>
+    <nav aria-label="主選單"><ul>
+      <li><a href="#how">運作方式</a></li>
+      <li><a href="#try">試試看</a></li>
+      <li><a href="#results">實測</a></li>
+      <li><a href="#video">展示</a></li>
+      <li><a href="#classroom">教學資源</a></li>
+      <li><a href="#download">下載</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">2026 全國 AI 專題創意競賽・高中職組</span>
+      <h1>聽見走勢，<em>問出交點。</em></h1>
+      <p class="lead">視障學生數理圖表語音助手。把一張清楚的座標圖變成可用鍵盤與繁體中文語音查詢的資料：讀出刻度、分離兩條彩線，再算出交點、指定 x 的 y，或兩線高低。證據不足時，系統說明原因，而不是亂猜。</p>
+      <div class="btns">
+        <a class="btn primary" href="#download">下載桌面版</a>
+        <a class="btn" href="#try">先在網頁試玩</a>
+      </div>
+    </div>
+    <div class="card demo" aria-labelledby="demo-h">
+      <h2 id="demo-h" style="font-size:20px;margin-bottom:.6em">互動示意：兩條線，誰比較高？</h2>
+      <svg class="plot" id="plot" viewBox="0 0 400 320" role="img" aria-label="兩條直線的示意座標圖，x 與 y 軸從負六到六">
+        <g id="grid"></g>
+        <line id="la" stroke="#D94823" stroke-width="3"/>
+        <line id="lb" stroke="#1264A3" stroke-width="3"/>
+        <line id="vx" stroke="#141A2E" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle id="pa" r="5" fill="#D94823"/><circle id="pb" r="5" fill="#1264A3"/>
+        <circle id="pi" r="6" fill="#fff" stroke="#141A2E" stroke-width="2.5"/>
+        <text x="372" y="40" fill="#D94823" font-weight="700" font-size="15">A</text>
+        <text x="372" y="292" fill="#1264A3" font-weight="700" font-size="15">B</text>
+      </svg>
+      <label for="x" style="margin-top:12px">x = <span id="xv">−2.5</span>（可用方向鍵調整）</label>
+      <input type="range" id="x" min="-6" max="6" step="0.5" value="-2.5">
+      <div class="read" aria-live="polite">
+        <div class="ra" id="ya"></div><div class="rb" id="yb"></div>
+      </div>
+      <p id="cmp" class="hint" aria-live="polite" style="font-weight:700;color:var(--text)"></p>
+      <p class="hint">示意：A 為 y = 0.5x − 1，B 為 y = −0.5x + 2，交點 (3, 0.5)。數字由簡單算式即時算出，不是工作台的實際辨識結果。</p>
+    </div>
+  </div>
+</div>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <h2><span class="n">01</span>交點是怎麼算出來的？</h2>
+    <p class="sub">影像辨識只負責找刻度與線條，所有數字由確定性的數學引擎計算。AI 不能直接猜答案。</p>
+    <div class="grid g3 steps">
+      <div class="card step"><h3>讀取圖上數字</h3><p>OpenCV 定位圖框，Tesseract OCR 讀出刻度數字。</p></div>
+      <div class="card step"><h3>驗算第三個刻度</h3><p>每軸用兩點換算座標，第三個刻度的誤差須在一格的 10% 以內，否則不回答。</p></div>
+      <div class="card step"><h3>解聯立方程式</h3><p>依顏色擬合兩條直線，只取兩線共同可見的範圍。</p></div>
+      <div class="card step"><h3>試算 256 次</h3><p>微調端點做敏感度分析；任一軸跨度超過一格的 20% 就不報值。</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:20px">
+      <div class="card"><h3>語音與鍵盤</h3><p>語音提問、確認逐字稿後再送出；朗讀可隨時停止。Enter 送出，Esc 停止。</p></div>
+      <div class="card"><h3>聽走勢</h3><p>左右方向鍵沿 x 軸逐點聽：先 A 後 B，音越高代表 y 越大。</p></div>
+      <div class="card"><h3>追問與教師核對</h3><p>問完「線 A 在 x = −2.5 時」，再問「另一條呢？」。無法確認時，教師可在原圖標點核對，並留下修正紀錄。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <h2><span class="n">02</span>試試看：離線數學實驗</h2>
+    <p class="sub">選兩個截距，先用聯立方程式手算交點，再下載只含像素的 PNG 給桌面版工作台。第二張圖只把一個刻度印錯，看工作台能不能發現。</p>
+    <div class="grid g2">
+      <a class="card link dl" href="lab/graph-lab.html"><b>開啟數學實驗頁 →</b><small>出題、手算、下載練習圖，全程不連網。</small></a>
+      <a class="card link dl" href="lab/tactile.html"><b>觸覺圖板 →</b><small>列印後貼線材，摸出兩條線的高低。</small></a>
+    </div>
+    <p class="note" style="margin-top:20px"><strong>說明：</strong>完整工作台需要 OCR、影像處理與語音轉寫（Python 後端），無法放在純靜態網站上執行。請下載桌面版，或依 GitHub 說明在本機啟動。</p>
+  </div>
+</section>
+
+<section id="results" class="alt">
+  <div class="wrap">
+    <h2><span class="n">03</span>換一批圖，能答對多少？</h2>
+    <p class="sub">以下為專案自行封存的評測結果（版本 2.6.1），請連同限制一起閱讀。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>合成新圖：40 張 × 3 題</h3>
+        <div class="num"><div><b>78/120</b><span>答對 65%（前版 69/120）</span></div><div><b>0</b><span>錯答</span></div><div><b>42</b><span>題未回答</span></div></div>
+        <p class="hint">另測 12 張不支援的圖，12 題皆正確拒答。</p>
+      </div>
+      <div class="card">
+        <h3>OpenStax 教材：13 張開發圖重測</h3>
+        <div class="num"><div><b>11/13</b><span>交點判斷正確</span></div><div><b>9/13</b><span>兩線查值皆正確</span></div></div>
+        <p class="hint">換書首測 5 張全數拒答；修正後同圖 4 張通過。新教材仍待驗證。</p>
+      </div>
+    </div>
+    <div class="note" style="margin-top:20px"><strong>已知限制：</strong>目前支援白底、線性刻度、兩條不同色的非垂直直線。未由視障學生實測。請勿保證任意教材都能自動回答；證據不足時系統會拒答並說明原因。</div>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <h2><span class="n">04</span>操作展示</h2>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <video controls preload="metadata" poster="img/thumb.png" aria-label="GraphVoice_AI 操作展示影片"><source src="img/demo.mp4" type="video/mp4">您的瀏覽器不支援影片播放。</video>
+        <p class="hint"><a href="https://youtu.be/EqlB6Ml-b4g" rel="noopener">在 YouTube 觀看完整作品影片（2 分 50 秒）</a></p>
+      </div>
+      <div>
+        <a href="files/poster-A1.pdf"><img class="poster" src="img/poster.png" alt="GraphVoice_AI 決賽海報縮圖：聽見走勢，問出交點" loading="lazy"></a>
+        <p class="hint"><a href="files/poster-A1.pdf">下載 A1 海報 PDF</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="classroom" class="alt">
+  <div class="wrap">
+    <h2><span class="n">05</span>教學資源</h2>
+    <p class="sub">90 分鐘課堂流程：先介紹專案，老師示範，再講技術，最後分組換題與互講。</p>
+    <div class="grid g3">
+      <a class="card link dl" href="files/teacher-guide.pdf"><b>教師詳解（18 頁）</b><small>課表、手算與實測對照、答辯題與課堂評量</small></a>
+      <a class="card link dl" href="files/student-handout.pdf"><b>學生講義（14 頁）</b><small>刻度換算、聯立方程式與拒答判斷</small></a>
+      <a class="card link dl" href="files/flashcards.pdf"><b>重點圖卡（8 頁）</b><small>A4 單面印，裁成複習卡與觸覺圖板</small></a>
+      <a class="card link dl" href="lab/classroom.html"><b>離線實測表單</b><small>用代號記錄，不收集個資</small></a>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2><span class="n">06</span>下載與原始碼</h2>
+    <p class="sub">桌面版內建 OCR、語音轉寫與練習出題頁，不需另外安裝 Docker、Python、Node，也不必填 API 金鑰。</p>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>電腦</th><th>檔案</th></tr></thead>
+        <tbody>
+          <tr><td>Windows x64</td><td><code>GraphVoice-Windows-x64.exe</code>，雙擊並保留啟動視窗</td></tr>
+          <tr><td>Mac（macOS 15 起）</td><td>M 系列 <code>…-AppleSilicon.dmg</code>；Intel <code>…-Intel.dmg</code></td></tr>
+          <tr><td>Linux x64</td><td><code>GraphVoice-Linux-x64.run</code>，先 <code>chmod +x</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/Sutdents-Project-Hub/GraphVoice_AI/releases/latest" rel="noopener">前往 GitHub Releases</a>
+      <a class="btn" href="https://github.com/steventeng2022/GraphVoice_AI" rel="noopener">原始碼</a>
+    </div>
+    <p class="hint">桌面版未經 Apple 公證或 Windows 發行者簽署，學校電腦可能限制啟動。</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>GraphVoice_AI｜2026 全國 AI 專題創意競賽高中職組作品。開發與評測含生成式 AI 協作，詳見專案文件。</p>
+    <p>示範圖片出自 Dimitrios Vrettos（Wikimedia Commons，CC BY 3.0）與 OpenStax（CC BY 4.0）；專案文件另有完整出處。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var X0=200,Y0=160,SX=28,SY=24; // 12 units wide: 336px, 12 high: 288px
+  var px=function(x){return X0+SX*x},py=function(y){return Y0-SY*y*1};
+  var A=function(x){return .5*x-1},B=function(x){return -.5*x+2};
+  var g=$("grid"),h="";
+  for(var t=-6;t<=6;t+=2){
+    h+='<line x1="'+px(t)+'" y1="'+py(6)+'" x2="'+px(t)+'" y2="'+py(-6)+'" stroke="#d9e1ec"/>';
+    h+='<line x1="'+px(-6)+'" y1="'+py(t)+'" x2="'+px(6)+'" y2="'+py(t)+'" stroke="#d9e1ec"/>';
+    h+='<text x="'+px(t)+'" y="'+(py(-6)+14)+'" font-size="11" text-anchor="middle" fill="#5B6378">'+t+'</text>';
+    if(t) h+='<text x="'+(px(-6)-5)+'" y="'+(py(t)+4)+'" font-size="11" text-anchor="end" fill="#5B6378">'+t+'</text>';
+  }
+  h+='<rect x="'+px(-6)+'" y="'+py(6)+'" width="'+12*SX+'" height="'+12*SY+'" fill="none" stroke="#141A2E" stroke-width="1.5"/>';
+  g.innerHTML=h;
+  function seg(el,f){el.setAttribute("x1",px(-6));el.setAttribute("y1",py(Math.max(-6,Math.min(6,f(-6)))));el.setAttribute("x2",px(6));el.setAttribute("y2",py(Math.max(-6,Math.min(6,f(6)))))}
+  seg($("la"),A);seg($("lb"),B);
+  function dot(id,x,y){$(id).setAttribute("cx",px(x));$(id).setAttribute("cy",py(y))}
+  dot("pi",3,.5);
+  var fmt=function(n){return (Math.round(n*100)/100).toString().replace("-","−")};
+  function upd(){
+    var x=parseFloat($("x").value),a=A(x),b=B(x);
+    $("xv").textContent=fmt(x);
+    $("vx").setAttribute("x1",px(x));$("vx").setAttribute("x2",px(x));$("vx").setAttribute("y1",py(6));$("vx").setAttribute("y2",py(-6));
+    dot("pa",x,a);dot("pb",x,b);
+    $("ya").textContent="線 A　y = "+fmt(a);
+    $("yb").textContent="線 B　y = "+fmt(b);
+    $("cmp").textContent=Math.abs(a-b)<1e-9?"此處兩線相交。":(a>b?"線 A 比較高。":"線 B 比較高。")+(x<3?"繼續往右，兩線會在 x = 3 交換高低。":"已過交點，高低已經交換。");
+  }
+  $("x").addEventListener("input",upd);upd();
+})();
+</script>
+</body>
+</html>
